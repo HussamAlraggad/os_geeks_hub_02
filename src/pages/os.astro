@@ -1,0 +1,152 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { operatingSystems } from '../lib/osData';
+---
+
+<BaseLayout title="All OSes">
+  <Nav />
+  <main class="os-page">
+    <header class="os-header">
+      <h1 class="os-heading">Operating Systems</h1>
+      <p class="os-sub">Browse the catalog. Each entry routes you to the source.</p>
+    </header>
+    <section class="os-grid">
+      {
+        operatingSystems.map(os => (
+          <article class="os-card">
+            <div class="os-card-header">
+              <span class="os-category">{os.category}</span>
+              <h2 class="os-name">{os.name}</h2>
+            </div>
+            <p class="os-tagline">{os.tagline}</p>
+            <p class="os-desc">{os.description}</p>
+            <div class="os-card-links">
+              <a href={os.link} class="os-link" target="_blank" rel="noopener noreferrer">
+                Website
+                <span class="os-link-arrow">↗</span>
+              </a>
+              <a href={os.docs} class="os-link" target="_blank" rel="noopener noreferrer">
+                Docs
+                <span class="os-link-arrow">↗</span>
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .os-page {
+    padding: var(--space-3xl) var(--space-xl) var(--space-4xl);
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .os-header {
+    margin-bottom: var(--space-3xl);
+  }
+
+  .os-heading {
+    font-size: var(--text-4xl);
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: var(--space-md);
+  }
+
+  .os-sub {
+    color: var(--muted);
+    font-size: var(--text-base);
+  }
+
+  .os-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: var(--space-xl);
+  }
+
+  .os-card {
+    background: var(--surface);
+    border: 1px solid color-mix(in oklch, var(--primary) 10%, transparent);
+    border-radius: var(--radius-md);
+    padding: var(--space-xl);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .os-card:hover {
+    border-color: color-mix(in oklch, var(--primary) 25%, transparent);
+    transform: translateY(-2px);
+  }
+
+  .os-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+
+  .os-name {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .os-category {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--primary);
+    white-space: nowrap;
+  }
+
+  .os-tagline {
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .os-desc {
+    color: var(--muted);
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+  }
+
+  .os-card-links {
+    display: flex;
+    gap: var(--space-lg);
+    margin-top: auto;
+    padding-top: var(--space-md);
+  }
+
+  .os-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .os-link:hover {
+    color: var(--primary);
+  }
+
+  .os-link-arrow {
+    font-size: var(--text-xs);
+    transition: transform 0.2s ease;
+  }
+
+  .os-link:hover .os-link-arrow {
+    transform: translate(2px, -2px);
+  }
+</style>

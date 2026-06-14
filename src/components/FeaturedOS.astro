@@ -1,0 +1,146 @@
+---
+import { operatingSystems } from '../lib/osData';
+
+const featured = operatingSystems.find(os => os.featured);
+---
+
+<section class="featured" id="featured-os">
+  <div class="featured-container">
+    <span class="featured-label">Featured OS</span>
+    <div class="featured-card">
+      <div class="featured-card-content">
+        <h2 class="featured-name">{featured.name}</h2>
+        <p class="featured-tagline">{featured.tagline}</p>
+        <p class="featured-desc">{featured.description}</p>
+        <div class="featured-links">
+          <a href={featured.link} class="featured-link" target="_blank" rel="noopener noreferrer">
+            Website
+            <span class="link-arrow">↗</span>
+          </a>
+          <a href={featured.docs} class="featured-link" target="_blank" rel="noopener noreferrer">
+            Documentation
+            <span class="link-arrow">↗</span>
+          </a>
+        </div>
+      </div>
+      <div class="featured-card-visual">
+        <span class="featured-os-icon">_&gt;</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .featured {
+    padding: var(--space-4xl) var(--space-xl);
+  }
+
+  .featured-container {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .featured-label {
+    display: inline-block;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    margin-bottom: var(--space-lg);
+  }
+
+  .featured-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-xl);
+    background: var(--surface);
+    border: 1px solid color-mix(in oklch, var(--primary) 15%, transparent);
+    border-radius: var(--radius-md);
+    padding: var(--space-2xl);
+    transition: border-color 0.2s ease;
+  }
+
+  .featured-card:hover {
+    border-color: color-mix(in oklch, var(--primary) 30%, transparent);
+  }
+
+  .featured-card-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+  }
+
+  .featured-name {
+    color: var(--primary);
+    font-size: var(--text-3xl);
+    font-weight: 700;
+  }
+
+  .featured-tagline {
+    color: var(--ink);
+    font-size: var(--text-lg);
+    font-weight: 500;
+  }
+
+  .featured-desc {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+  }
+
+  .featured-links {
+    display: flex;
+    gap: var(--space-xl);
+    margin-top: var(--space-md);
+  }
+
+  .featured-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .featured-link:hover {
+    color: var(--primary);
+  }
+
+  .link-arrow {
+    font-size: var(--text-xs);
+    transition: transform 0.2s ease;
+  }
+
+  .featured-link:hover .link-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .featured-card-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .featured-os-icon {
+    font-size: var(--text-5xl);
+    font-weight: 800;
+    color: var(--primary);
+    opacity: 0.4;
+    line-height: 1;
+    user-select: none;
+  }
+
+  @media (max-width: 640px) {
+    .featured-card {
+      grid-template-columns: 1fr;
+    }
+
+    .featured-card-visual {
+      display: none;
+    }
+  }
+</style>

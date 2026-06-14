@@ -1,0 +1,21 @@
+{
+  "name": "os_geeks_hub_02",
+  "version": "1.0.0",
+  "description": "A place where you can find the best OS for you.",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.5.0",
+      "onFail": "download"
+    }
+  },
+  "dependencies": {
+    "astro": "^4.16.0"
+  }
+}

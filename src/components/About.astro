@@ -1,0 +1,114 @@
+---
+---
+
+<section class="about" id="about">
+  <div class="about-container">
+    <h2 class="about-heading">What is this?</h2>
+    <div class="about-content">
+      <p class="about-text">
+        <strong class="about-highlight">os_geeks_hub</strong> is a resource for anyone curious about operating systems — 
+        whether you're setting up your first Linux distro, comparing BSD kernels, or hunting 
+        for the right documentation link at 2 AM.
+      </p>
+      <p class="about-text">
+        Every OS listed here includes a direct route to its official documentation and 
+        download source. No fluff, no ads, no gatekeeping. Just the signal.
+      </p>
+      <div class="about-principles">
+        <div class="principle">
+          <span class="principle-icon">1</span>
+          <div>
+            <h3 class="principle-title">Browse</h3>
+            <p class="principle-desc">Explore operating systems across every family and philosophy.</p>
+          </div>
+        </div>
+        <div class="principle">
+          <span class="principle-icon">2</span>
+          <div>
+            <h3 class="principle-title">Learn</h3>
+            <p class="principle-desc">Read enough to make an informed choice, then dig deeper.</p>
+          </div>
+        </div>
+        <div class="principle">
+          <span class="principle-icon">3</span>
+          <div>
+            <h3 class="principle-title">Go</h3>
+            <p class="principle-desc">Get pointed to the official docs or the download page. No middlemen.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    padding: var(--space-4xl) var(--space-xl);
+  }
+
+  .about-container {
+    max-width: 780px;
+    margin: 0 auto;
+  }
+
+  .about-heading {
+    font-size: var(--text-4xl);
+    font-weight: 700;
+    margin-bottom: var(--space-xl);
+    color: var(--ink);
+  }
+
+  .about-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .about-text {
+    color: var(--muted);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+  }
+
+  .about-highlight {
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  .about-principles {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    margin-top: var(--space-lg);
+    padding-top: var(--space-2xl);
+    border-top: 1px solid color-mix(in oklch, var(--primary) 15%, transparent);
+  }
+
+  .principle {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-lg);
+    align-items: start;
+  }
+
+  .principle-icon {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--primary);
+    line-height: var(--leading-tight);
+    min-width: 2ch;
+  }
+
+  .principle-title {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: var(--space-xs);
+  }
+
+  .principle-desc {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+  }
+</style>

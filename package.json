@@ -9,6 +9,9 @@
     "preview": "astro preview"
   },
   "packageManager": "pnpm@11.5.0",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "astro": "^4.16.0"
   }

@@ -1,0 +1,120 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import { posts } from '../../lib/blogData';
+---
+
+<BaseLayout title="Blog">
+  <Nav />
+  <main class="blog-page">
+    <header class="blog-header">
+      <h1 class="blog-heading">Blog</h1>
+      <p class="blog-sub">Notes on operating systems, the site, and the ecosystem.</p>
+    </header>
+    <section class="blog-list">
+      {
+        posts.toReversed().map(post => (
+          <article class="blog-card">
+            <time class="blog-date" datetime={post.date}>{post.date}</time>
+            <a href={`/blog/${post.slug}`} class="blog-card-link">
+              <h2 class="blog-title">{post.title}</h2>
+              <p class="blog-excerpt">{post.excerpt}</p>
+            </a>
+            <a href={`/blog/${post.slug}`} class="blog-read">Read →</a>
+          </article>
+        ))
+      }
+    </section>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .blog-page {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-xl) var(--space-4xl);
+  }
+
+  .blog-header {
+    margin-bottom: var(--space-3xl);
+  }
+
+  .blog-heading {
+    font-size: var(--text-4xl);
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: var(--space-md);
+  }
+
+  .blog-sub {
+    color: var(--muted);
+    font-size: var(--text-base);
+  }
+
+  .blog-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2xl);
+  }
+
+  .blog-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-md);
+    align-items: start;
+    padding-bottom: var(--space-2xl);
+    border-bottom: 1px solid color-mix(in oklch, var(--primary) 10%, transparent);
+  }
+
+  .blog-card:last-child {
+    border-bottom: none;
+  }
+
+  .blog-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+  }
+
+  .blog-date {
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    grid-column: 1 / -1;
+  }
+
+  .blog-title {
+    font-size: var(--text-xl);
+    font-weight: 700;
+    color: var(--ink);
+    transition: color 0.2s ease;
+  }
+
+  .blog-card-link:hover .blog-title {
+    color: var(--primary);
+  }
+
+  .blog-excerpt {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+  }
+
+  .blog-read {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+    align-self: end;
+  }
+
+  .blog-read:hover {
+    color: var(--primary);
+  }
+</style>

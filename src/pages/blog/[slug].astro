@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import { posts } from '../../lib/blogData';
+
+export function getStaticPaths() {
+  return posts.map(post => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+---
+
+<BaseLayout title={post.title}>
+  <Nav />
+  <main class="post-page">
+    <a href="/blog" class="post-back">
+      <span class="post-back-arrow">←</span>
+      All posts
+    </a>
+    <article class="post">
+      <header class="post-header">
+        <time class="post-date" datetime={post.date}>{post.date}</time>
+        <h1 class="post-title">{post.title}</h1>
+      </header>
+      <div class="post-body">
+        {post.content.split('\n\n').map(para => {
+          if (para.startsWith('**') && para.endsWith('**')) {
+            const text = para.slice(2, -2);
+            return <h2 class="post-heading">{text}</h2>;
+          }
+          return <p class="post-text">{para}</p>;
+        })}
+      </div>
+    </article>
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .post-page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-xl) var(--space-4xl);
+  }
+
+  .post-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    margin-bottom: var(--space-2xl);
+    transition: color 0.2s ease;
+  }
+
+  .post-back:hover {
+    color: var(--primary);
+  }
+
+  .post-back-arrow {
+    transition: transform 0.2s ease;
+  }
+
+  .post-back:hover .post-back-arrow {
+    transform: translateX(-4px);
+  }
+
+  .post-header {
+    margin-bottom: var(--space-2xl);
+    padding-bottom: var(--space-xl);
+    border-bottom: 1px solid color-mix(in oklch, var(--primary) 15%, transparent);
+  }
+
+  .post-date {
+    display: block;
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    margin-bottom: var(--space-md);
+  }
+
+  .post-title {
+    font-size: var(--text-4xl);
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .post-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+  }
+
+  .post-text {
+    color: var(--muted);
+    font-size: var(--text-base);
+    line-height: var(--leading-normal);
+  }
+
+  .post-heading {
+    font-size: var(--text-2xl);
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: var(--space-md);
+  }
+</style>

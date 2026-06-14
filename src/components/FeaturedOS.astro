@@ -9,10 +9,16 @@ const featured = operatingSystems.find(os => os.featured);
     <span class="featured-label">Featured OS</span>
     <div class="featured-card">
       <div class="featured-card-content">
-        <h2 class="featured-name">{featured.name}</h2>
+        <h2 class="featured-name">
+          <a href={`/os/${featured.id}`} class="featured-name-link">{featured.name}</a>
+        </h2>
         <p class="featured-tagline">{featured.tagline}</p>
-        <p class="featured-desc">{featured.description}</p>
+        <p class="featured-desc">{featured.summary}</p>
         <div class="featured-links">
+          <a href={`/os/${featured.id}`} class="featured-link">
+            Details
+            <span class="link-arrow">→</span>
+          </a>
           <a href={featured.link} class="featured-link" target="_blank" rel="noopener noreferrer">
             Website
             <span class="link-arrow">↗</span>
@@ -72,9 +78,18 @@ const featured = operatingSystems.find(os => os.featured);
   }
 
   .featured-name {
-    color: var(--primary);
     font-size: var(--text-3xl);
     font-weight: 700;
+  }
+
+  .featured-name-link {
+    color: var(--primary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .featured-name-link:hover {
+    color: var(--ink);
   }
 
   .featured-tagline {

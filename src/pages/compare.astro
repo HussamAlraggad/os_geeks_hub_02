@@ -1,0 +1,528 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import { operatingSystems } from '../lib/osData';
+
+const osDataStr = JSON.stringify(operatingSystems);
+const categories = [...new Set(operatingSystems.map(os => os.category))];
+---
+
+<BaseLayout title="Compare OSes">
+  <Nav />
+  <main class="compare-page">
+    <a href="/os" class="compare-back">
+      <span class="compare-back-arrow">←</span>
+      Catalog
+    </a>
+    <h1 class="compare-heading">Compare OSes</h1>
+
+    <div class="compare-controls" id="compare-controls">
+      <fieldset class="compare-selector">
+        <legend class="compare-selector-label">Select OSes to compare</legend>
+        <div class="compare-selector-grid">
+          {categories.map(cat => (
+            <div class="compare-category-group">
+              <span class="compare-category-label">{cat}</span>
+              {operatingSystems.filter(os => os.category === cat).map(os => (
+                <label class="compare-option">
+                  <input type="checkbox" class="compare-option-input" value={os.id} />
+                  <span class="compare-option-name">{os.name}</span>
+                </label>
+              ))}
+            </div>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="compare-chips" id="compare-chips" aria-label="Selected OSes">
+        <span class="compare-chips-label">Selected:</span>
+        <div class="compare-chips-list" id="compare-chips-list"></div>
+        <span class="compare-chips-count" id="compare-chips-count">0 selected</span>
+      </div>
+    </div>
+
+    <div id="compare-empty" class="compare-empty" hidden>
+      <p>Select at least two operating systems to compare them side by side.</p>
+    </div>
+
+    <div id="compare-table-wrapper" class="compare-table-wrapper" hidden>
+      <div id="compare-table" class="compare-table"></div>
+    </div>
+  </main>
+  <Footer />
+
+  <span id="os-data" hidden>{osDataStr}</span>
+
+  <script>
+    const data = JSON.parse(document.getElementById('os-data').textContent);
+    const byId = {};
+    for (const os of data) byId[os.id] = os;
+
+    const table = document.getElementById('compare-table');
+    const empty = document.getElementById('compare-empty');
+    const wrapper = document.getElementById('compare-table-wrapper');
+    const chipsList = document.getElementById('compare-chips-list');
+    const chipsCount = document.getElementById('compare-chips-count');
+    const checkboxes = document.querySelectorAll('.compare-option-input');
+
+    const params = new URLSearchParams(location.search);
+    const initialIds = params.get('os') ? params.get('os').split(',') : [];
+
+    for (const cb of checkboxes) {
+      if (initialIds.includes(cb.value)) cb.checked = true;
+    }
+
+    function getSelected() {
+      return [...checkboxes].filter(cb => cb.checked).map(cb => cb.value);
+    }
+
+    function updateUrl(ids) {
+      const url = ids.length >= 2
+        ? `/compare?os=${ids.join(',')}`
+        : '/compare';
+      history.replaceState(null, '', url);
+    }
+
+    function render() {
+      const ids = getSelected();
+      updateUrl(ids);
+
+      chipsList.innerHTML = '';
+      for (const id of ids) {
+        const os = byId[id];
+        if (!os) continue;
+        const chip = document.createElement('span');
+        chip.className = 'compare-chip';
+        chip.innerHTML = `${os.name} <button class="compare-chip-remove" data-id="${id}" aria-label="Remove ${os.name}">×</button>`;
+        chipsList.appendChild(chip);
+      }
+
+      chipsCount.textContent = ids.length === 0
+        ? 'None selected'
+        : `${ids.length} selected`;
+
+      if (ids.length < 2) {
+        empty.hidden = false;
+        wrapper.hidden = true;
+        return;
+      }
+
+      empty.hidden = true;
+      wrapper.hidden = false;
+      renderTable(ids.map(id => byId[id]));
+    }
+
+    function renderTable(oses) {
+      const rows = [
+        { label: 'Category', get: os => os.category },
+        { label: 'Kernel', get: os => os.kernel },
+        { label: 'Package Manager', get: os => os.packageManager },
+        { label: 'Desktop', get: os => os.desktop },
+        { label: 'Initial Release', get: os => os.initialRelease },
+        { label: 'Best For', get: os => os.bestFor },
+        { label: 'Description', get: os => os.description },
+        { label: 'Features', get: os => os.features },
+      ];
+
+      const html = [];
+      const featuresIndex = rows.findIndex(r => r.label === 'Features');
+
+      html.push('<table class="cmp-table">');
+      html.push('<thead><tr>');
+      html.push('<th class="cmp-label-cell"></th>');
+      for (const os of oses) {
+        html.push(`<th class="cmp-os-cell"><div class="cmp-os-header"><a href="/os/${os.id}" class="cmp-os-link">${os.name}</a> <button class="cmp-os-remove" data-id="${os.id}" aria-label="Remove ${os.name}">×</button></div></th>`);
+      }
+      html.push('</tr></thead>');
+      html.push('<tbody>');
+
+      for (let ri = 0; ri < rows.length; ri++) {
+        const row = rows[ri];
+        if (ri === featuresIndex) {
+          html.push(`<tr class="cmp-section"><td class="cmp-label-cell" colspan="${oses.length + 1}">${row.label}</td></tr>`);
+          const maxFeatures = Math.max(...oses.map(os => os.features.length));
+          for (let fi = 0; fi < maxFeatures; fi++) {
+            html.push('<tr>');
+            html.push(`<td class="cmp-label-cell cmp-feature-num">${fi + 1}</td>`);
+            for (const os of oses) {
+              html.push(`<td class="cmp-value-cell">${os.features[fi] ? os.features[fi] : ''}</td>`);
+            }
+            html.push('</tr>');
+          }
+          continue;
+        }
+
+        const isLong = row.label === 'Description';
+        html.push('<tr>');
+        html.push(`<td class="cmp-label-cell">${row.label}</td>`);
+        for (const os of oses) {
+          const val = row.get(os);
+          html.push(`<td class="cmp-value-cell${isLong ? ' cmp-value-long' : ''}">${Array.isArray(val) ? val.join(', ') : val}</td>`);
+        }
+        html.push('</tr>');
+      }
+
+      html.push('</tbody></table>');
+      table.innerHTML = html.join('');
+    }
+
+    for (const cb of checkboxes) {
+      cb.addEventListener('change', render);
+    }
+
+    function removeOs(id) {
+      const cb = document.querySelector(`.compare-option-input[value="${id}"]`);
+      if (cb) {
+        cb.checked = false;
+        render();
+      }
+    }
+
+    chipsList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.compare-chip-remove');
+      if (btn) removeOs(btn.dataset.id);
+    });
+
+    table.addEventListener('click', (e) => {
+      const btn = e.target.closest('.cmp-os-remove');
+      if (btn) removeOs(btn.dataset.id);
+    });
+
+    render();
+  </script>
+</BaseLayout>
+
+<style>
+  .compare-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--space-3xl) var(--space-xl) var(--space-4xl);
+    min-height: 60vh;
+  }
+
+  .compare-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    margin-bottom: var(--space-xl);
+    transition: color 0.2s ease;
+  }
+
+  .compare-back:hover {
+    color: var(--primary);
+  }
+
+  .compare-back-arrow {
+    transition: transform 0.2s ease;
+  }
+
+  .compare-back:hover .compare-back-arrow {
+    transform: translateX(-4px);
+  }
+
+  .compare-heading {
+    font-size: var(--text-4xl);
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: var(--space-2xl);
+  }
+
+  .compare-controls {
+    margin-bottom: var(--space-2xl);
+    padding: var(--space-xl);
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    border: 1px solid color-mix(in oklch, var(--primary) 10%, transparent);
+  }
+
+  .compare-selector {
+    border: none;
+    padding: 0;
+    margin: 0;
+    margin-bottom: var(--space-lg);
+  }
+
+  .compare-selector-label {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: var(--space-md);
+    padding: 0;
+  }
+
+  .compare-selector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-lg);
+  }
+
+  .compare-category-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .compare-category-label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--primary);
+    margin-bottom: var(--space-xs);
+  }
+
+  .compare-option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    cursor: pointer;
+    padding: var(--space-xs) 0;
+    font-size: var(--text-sm);
+    color: var(--muted);
+    transition: color 0.2s ease;
+  }
+
+  .compare-option:hover {
+    color: var(--ink);
+  }
+
+  .compare-option-input {
+    width: 14px;
+    height: 14px;
+    accent-color: var(--primary);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .compare-option:has(.compare-option-input:checked) {
+    color: var(--ink);
+  }
+
+  .compare-option:has(.compare-option-input:checked) .compare-option-name {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .compare-chips {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    padding-top: var(--space-md);
+    border-top: 1px solid color-mix(in oklch, var(--primary) 8%, transparent);
+  }
+
+  .compare-chips-label {
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .compare-chips-list {
+    display: flex;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    flex: 1;
+  }
+
+  .compare-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-sm);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    color: var(--bg);
+    background: var(--primary);
+    border-radius: var(--radius-sm);
+    line-height: 1;
+  }
+
+  .compare-chip-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--bg);
+    font-size: var(--text-sm);
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s ease;
+    line-height: 1;
+  }
+
+  .compare-chip-remove:hover {
+    opacity: 1;
+  }
+
+  .compare-chips-count {
+    font-size: var(--text-xs);
+    color: var(--muted);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .compare-empty {
+    text-align: center;
+    padding: var(--space-4xl) var(--space-xl);
+    color: var(--muted);
+    font-size: var(--text-base);
+  }
+
+  .compare-table-wrapper {
+    overflow-x: auto;
+  }
+
+  .cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: var(--leading-snug);
+  }
+
+  .cmp-table thead {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-sticky);
+  }
+
+  .cmp-label-cell {
+    text-align: left;
+    padding: var(--space-md) var(--space-lg);
+    color: var(--muted);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: var(--text-xs);
+    white-space: nowrap;
+    vertical-align: top;
+    width: 140px;
+    background: var(--bg);
+  }
+
+  .cmp-os-cell {
+    text-align: left;
+    padding: var(--space-md) var(--space-lg);
+    vertical-align: top;
+    min-width: 200px;
+    background: var(--bg);
+  }
+
+  .cmp-os-header {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .cmp-os-link {
+    color: var(--ink);
+    font-weight: 700;
+    font-size: var(--text-base);
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .cmp-os-link:hover {
+    color: var(--primary);
+  }
+
+  .cmp-os-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid color-mix(in oklch, var(--primary) 15%, transparent);
+    background: transparent;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .cmp-os-remove:hover {
+    color: var(--bg);
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+
+  .cmp-value-cell {
+    padding: var(--space-md) var(--space-lg);
+    color: var(--ink);
+    vertical-align: top;
+    border-top: 1px solid color-mix(in oklch, var(--primary) 8%, transparent);
+  }
+
+  .cmp-value-long {
+    font-size: var(--text-xs);
+    line-height: var(--leading-normal);
+  }
+
+  .cmp-feature-num {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .cmp-section .cmp-label-cell {
+    color: var(--primary);
+    font-weight: 700;
+    font-size: var(--text-sm);
+    text-transform: none;
+    letter-spacing: normal;
+    border-top: 2px solid color-mix(in oklch, var(--primary) 20%, transparent);
+    padding-top: var(--space-lg);
+  }
+
+  .cmp-table tr:first-child .cmp-label-cell,
+  .cmp-table tr:first-child .cmp-os-cell {
+    border-top: none;
+  }
+
+  .cmp-table tbody tr:hover .cmp-value-cell {
+    background: var(--surface);
+  }
+
+  @media (max-width: 768px) {
+    .cmp-label-cell {
+      width: 100px;
+      font-size: var(--text-xs);
+      padding: var(--space-sm) var(--space-md);
+    }
+
+    .cmp-value-cell,
+    .cmp-os-cell {
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--text-xs);
+    }
+
+    .cmp-os-link {
+      font-size: var(--text-sm);
+    }
+
+    .compare-selector-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .compare-selector-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

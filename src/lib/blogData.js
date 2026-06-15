@@ -8,11 +8,17 @@ export const posts = [
 
 An operating system is the permanent middleware between the physical machine and everything that runs on it. It manages three things:
 
-**Hardware access.** Your CPU, memory, disk, network card, GPU, USB ports — the OS abstracts these into clean interfaces so applications don't need to know which specific chipset you're running. When Firefox writes a file to disk, it doesn't talk to the SSD controller directly; it calls a filesystem syscall, and the kernel translates that into storage commands.
+## Hardware access.
 
-**Process scheduling.** A modern CPU can look like it's running dozens of programs simultaneously, but physically it's switching between them at microsecond intervals. The OS decides who gets the next slice, for how long, and what happens when a program hangs.
+Your CPU, memory, disk, network card, GPU, USB ports — the OS abstracts these into clean interfaces so applications don't need to know which specific chipset you're running. When Firefox writes a file to disk, it doesn't talk to the SSD controller directly; it calls a filesystem syscall, and the kernel translates that into storage commands.
 
-**Isolation and security.** One crashed app shouldn't take down the whole machine. The OS enforces memory protection boundaries between processes and controls access to privileged operations through system calls.
+## Process scheduling.
+
+A modern CPU can look like it's running dozens of programs simultaneously, but physically it's switching between them at microsecond intervals. The OS decides who gets the next slice, for how long, and what happens when a program hangs.
+
+## Isolation and security.
+
+One crashed app shouldn't take down the whole machine. The OS enforces memory protection boundaries between processes and controls access to privileged operations through system calls.
 
 That's the core. Everything else — graphical desktops, package managers, window compositors, notification daemons — is user-space infrastructure running on top of that foundation. Knowing where the kernel stops and the OS "experience" begins is the first step toward actually understanding what you're running.`,
   },
@@ -26,13 +32,14 @@ That's the core. Everything else — graphical desktops, package managers, windo
 A typical version looks like: \`6.12.7-arch1-1\`
 
 Breaking it down:
+
 - **6** — the major version. Changes when significant architectural, API, or feature shifts land. The jump from 5.x to 6.x in 2022 marked the addition of massive Rust-for-Linux infrastructure.
 - **12** — the minor version. A new one ships roughly every 6–8 weeks. Each release contains thousands of patches: new drivers, filesystem improvements, scheduler tweaks. You track this number to know how current your kernel is.
 - **7** — the patch level. Bug fixes, security backports, small regression fixes. Incremented between minor releases.
 - **arch1** — distribution-specific suffix. Arch Linux builds the kernel with its own config and patches. Ubuntu, Fedora, and Debian each append their own string.
 - **1** — the distribution's own sub-release of this kernel build. Incremented when the distro rebuilds the same upstream version with different options.
 
-**Which version should you run?**
+## Which version should you run?
 
 Most desktop users should run their distribution's default kernel. Distros pick an LTS (Long Term Support) or stable branch and backport security fixes. Arch and Fedora track the latest stable closely. Ubuntu LTS ships an older kernel with hardware-enablement (HWE) stacks for newer hardware.
 
@@ -45,15 +52,25 @@ If you're compiling your own, the general rule: run the latest **stable** branch
     excerpt: 'They\'re both Unix-like. They both run servers. But the philosophy, licensing, and engineering culture diverge sharply.',
     content: `Ask a BSD developer why they don't use Linux, and the answer usually isn't about features. It's about engineering culture and licensing. Here's what actually separates them.
 
-**The kernel is the whole OS.** Linux is strictly a kernel. A "Linux distribution" assembles the kernel with GNU userspace, systemd, X11/Wayland, package managers, and init systems — all independently developed projects. BSDs ship as **complete operating systems** where the kernel, C library, userland utilities, init system, and package manager are developed together in a single source tree. This is why OpenBSD's security auditing covers the entire base system, not just the kernel.
+## The kernel is the whole OS.
 
-**Licensing.** The Linux kernel uses the GPLv2, which requires derivative works to be released under the same license. The BSDs use permissive licenses (BSD, ISC, MIT) that allow proprietary use without source redistribution. This is why Netflix's content delivery servers run FreeBSD — they can integrate proprietary modules without GPL obligations.
+Linux is strictly a kernel. A "Linux distribution" assembles the kernel with GNU userspace, systemd, X11/Wayland, package managers, and init systems — all independently developed projects. BSDs ship as **complete operating systems** where the kernel, C library, userland utilities, init system, and package manager are developed together in a single source tree. This is why OpenBSD's security auditing covers the entire base system, not just the kernel.
 
-**The pf firewall.** FreeBSD and OpenBSD ship with pf (packet filter), a stateful firewall originally developed for OpenBSD that is widely considered cleaner and more readable than Linux's iptables/nftables. A pf rule like \`block in quick from 10.0.0.0/8 to any\` is a complete, readable line; the equivalent nftables ruleset requires multiple lines and explicit chains.
+## Licensing.
 
-**ZFS.** FreeBSD has native, in-kernel ZFS support. On Linux, ZFS must be loaded as an external kernel module (OpenZFS) due to licensing incompatibilities. This means FreeBSD users get ZFS as a first-class filesystem out of the box, while Linux users are on ext4/btrfs/XFS unless they opt into the third-party module.
+The Linux kernel uses the GPLv2, which requires derivative works to be released under the same license. The BSDs use permissive licenses (BSD, ISC, MIT) that allow proprietary use without source redistribution. This is why Netflix's content delivery servers run FreeBSD — they can integrate proprietary modules without GPL obligations.
 
-**The practical takeaway.** For a server or appliance where you control the full stack and want a coherent, audited base system, a BSD is a strong choice. For desktop use, broad hardware support, and the largest software ecosystem, Linux wins. Neither is "better" — they're designed for different tradeoffs.`,
+## The pf firewall.
+
+FreeBSD and OpenBSD ship with pf (packet filter), a stateful firewall originally developed for OpenBSD that is widely considered cleaner and more readable than Linux's iptables/nftables. A pf rule like \`block in quick from 10.0.0.0/8 to any\` is a complete, readable line; the equivalent nftables ruleset requires multiple lines and explicit chains.
+
+## ZFS.
+
+FreeBSD has native, in-kernel ZFS support. On Linux, ZFS must be loaded as an external kernel module (OpenZFS) due to licensing incompatibilities. This means FreeBSD users get ZFS as a first-class filesystem out of the box, while Linux users are on ext4/btrfs/XFS unless they opt into the third-party module.
+
+## The practical takeaway.
+
+For a server or appliance where you control the full stack and want a coherent, audited base system, a BSD is a strong choice. For desktop use, broad hardware support, and the largest software ecosystem, Linux wins. Neither is "better" — they're designed for different tradeoffs.`,
   },
   {
     slug: 'first-linux-distro-guide',
@@ -62,7 +79,7 @@ If you're compiling your own, the general rule: run the latest **stable** branch
     excerpt: 'You\'ve decided to try Linux. Here\'s how to choose the right starting point without getting lost in the options.',
     content: `The hardest part about switching to Linux isn't the terminal or the lack of Photoshop — it's the paradox of choice. Hundreds of distributions exist, and the wrong first pick can make you think "Linux isn't ready" when actually you just picked the wrong distro.
 
-**Start with your tolerance for setup.**
+## Start with your tolerance for setup.
 
 If you want something that works out of the box with a familiar interface: **Linux Mint**. It ships with Cinnamon, a traditional desktop that former Windows users adapt to within hours. Multimedia codecs, font rendering, and driver management are handled for you.
 
@@ -72,7 +89,9 @@ If you want the largest community and most third-party support: **Ubuntu**. It's
 
 If you want to learn Linux by building your system from the ground up: **Arch Linux**. Not recommended as a first Linux, but as a second or third Linux. The Arch Wiki is the best technical documentation in the OS world, and the rolling-release model teaches you package management and system internals through daily use.
 
-**The general rule:** Pick one of the top five on DistroWatch, use it for a month, then decide if you want something different. Your first distro is not your last distro.`,
+## The general rule.
+
+Pick one of the top five on DistroWatch, use it for a month, then decide if you want something different. Your first distro is not your last distro.`,
   },
   {
     slug: 'os-geeks-hub-launch',

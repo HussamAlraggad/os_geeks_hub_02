@@ -8,7 +8,7 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
 ---
 
 <BaseLayout title="All OSes">
-  <Nav />
+  <Nav currentPath={Astro.url.pathname} />
   <main class="os-page">
     <header class="os-header">
       <h1 class="os-heading">Operating Systems</h1>
@@ -27,6 +27,12 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
       </div>
       <p class="os-count" id="os-count">Showing {operatingSystems.length} of {operatingSystems.length}</p>
     </header>
+
+    <div id="os-empty" class="os-empty" hidden>
+      <p class="os-empty-text">No operating systems match your search.</p>
+      <button id="os-clear-filters" class="os-empty-btn">Clear search &amp; filters</button>
+    </div>
+
     <section class="os-grid" id="os-grid">
       {
         operatingSystems.map(os => (
@@ -64,7 +70,8 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
   </main>
 
   <aside class="compare-bar" id="compare-bar" aria-label="OS comparison bar">
-    <span class="compare-bar-count" id="compare-count">0 selected</span>
+    <span class="compare-bar-count" id="compare-count">Select 2+ OSes to compare</span>
+    <span class="compare-bar-hint">✓</span>
     <a href="/compare" class="compare-bar-btn" id="compare-btn">Compare</a>
   </aside>
 
@@ -76,6 +83,8 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
     const cards = document.querySelectorAll('.os-card');
     const count = document.getElementById('os-count');
     const total = cards.length;
+    const emptyState = document.getElementById('os-empty');
+    const clearBtn = document.getElementById('os-clear-filters');
     const checkboxes = document.querySelectorAll('.os-compare-input');
     const compareCount = document.getElementById('compare-count');
     const compareBtn = document.getElementById('compare-btn');
@@ -83,13 +92,20 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
 
     let activeCategory = 'all';
     let searchQuery = '';
+    let filterTimer;
 
     function updateCompareBar() {
       const checked = [...checkboxes].filter(cb => cb.checked);
-      const count = checked.length;
-      compareCount.textContent = count === 0 ? '0 selected' : `${count} selected`;
-      compareBtn.classList.toggle('ready', count >= 2);
-      if (count >= 2) {
+      const n = checked.length;
+      if (n === 0) {
+        compareCount.textContent = 'Select 2+ OSes to compare';
+      } else if (n === 1) {
+        compareCount.textContent = 'Select 1 more OS';
+      } else {
+        compareCount.textContent = `${n} selected — ready to compare`;
+      }
+      compareBtn.classList.toggle('ready', n >= 2);
+      if (n >= 2) {
         const ids = checked.map(cb => cb.value).join(',');
         compareBtn.href = `/compare?os=${ids}`;
         compareBtn.removeAttribute('aria-disabled');
@@ -104,24 +120,42 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
     }
 
     function filter() {
+      clearTimeout(filterTimer);
+
       let visible = 0;
       const q = searchQuery.toLowerCase().trim();
 
+      // Phase 1: mark cards to hide with fade-out animation
       for (const card of cards) {
         const category = card.dataset.category;
         const text = card.textContent.toLowerCase();
         const matchesCategory = activeCategory === 'all' || category === activeCategory;
         const matchesSearch = !q || text.includes(q);
         const isVisible = matchesCategory && matchesSearch;
-        card.style.display = isVisible ? '' : 'none';
-        if (isVisible) visible++;
+
+        if (isVisible) {
+          card.classList.remove('filtering');
+          card.style.display = '';
+          visible++;
+        } else {
+          card.classList.add('filtering');
+        }
       }
 
-      count.textContent = `Showing ${visible} of ${total}`;
+      // Phase 2: after animation, hide filtered cards
+      filterTimer = setTimeout(() => {
+        for (const card of cards) {
+          if (card.classList.contains('filtering')) {
+            card.style.display = 'none';
+          }
+        }
+        count.textContent = `Showing ${visible} of ${total}`;
+        emptyState.hidden = visible > 0;
+      }, 150);
     }
 
-    searchInput.addEventListener('input', (e) => {
-      searchQuery = e.target.value;
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
       filter();
     });
 
@@ -138,6 +172,20 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
         searchInput.focus();
       });
     }
+
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      for (const btn of filterBtns) {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-pressed', 'false');
+      }
+      filterBtns[0].classList.add('active');
+      filterBtns[0].setAttribute('aria-pressed', 'true');
+      activeCategory = 'all';
+      filter();
+      searchInput.focus();
+    });
 
     updateCompareBar();
   </script>
@@ -265,13 +313,21 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
     display: flex;
     flex-direction: column;
     gap: var(--space-md);
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition: border-color 0.2s ease, transform 0.2s ease, opacity 0.15s ease;
     position: relative;
   }
 
   .os-card:hover {
     border-color: color-mix(in oklch, var(--primary) 25%, transparent);
     transform: translateY(-2px);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .os-card.filtering {
+      opacity: 0;
+      transform: scale(0.95);
+      pointer-events: none;
+    }
   }
 
   .os-compare-check {
@@ -329,12 +385,52 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
     transition: color 0.2s ease;
   }
 
+  .os-empty {
+    text-align: center;
+    padding: var(--space-4xl) var(--space-xl);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+
+  .os-empty-text {
+    color: var(--muted);
+    font-size: var(--text-base);
+  }
+
+  .os-empty-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-sm) var(--space-lg);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink);
+    background: transparent;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .os-empty-btn:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
   .os-category {
     font-size: var(--text-xs);
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     color: var(--primary);
+    background: color-mix(in oklch, var(--primary) 8%, transparent);
+    padding: 2px var(--space-sm);
+    border-radius: var(--radius-sm);
     white-space: nowrap;
   }
 
@@ -399,7 +495,7 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: var(--space-lg);
+    gap: var(--space-md);
     padding: var(--space-md) var(--space-xl);
     background: var(--surface);
     border-top: 1px solid color-mix(in oklch, var(--primary) 15%, transparent);
@@ -410,6 +506,12 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
     font-size: var(--text-sm);
     color: var(--muted);
     font-weight: 500;
+  }
+
+  .compare-bar-hint {
+    font-size: var(--text-xs);
+    color: color-mix(in oklch, var(--muted) 50%, transparent);
+    font-weight: 400;
   }
 
   .compare-bar-btn {

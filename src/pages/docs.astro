@@ -5,7 +5,7 @@ import Footer from '../components/Footer.astro';
 ---
 
 <BaseLayout title="Documentation">
-  <Nav />
+  <Nav currentPath={Astro.url.pathname} />
   <main class="docs-page">
     <header class="docs-header">
       <h1 class="docs-heading">Documentation</h1>

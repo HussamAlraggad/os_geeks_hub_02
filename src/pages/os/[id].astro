@@ -15,7 +15,7 @@ const { os } = Astro.props;
 ---
 
 <BaseLayout title={os.name}>
-  <Nav />
+  <Nav currentPath={Astro.url.pathname} />
   <main class="detail-page">
     <a href="/os" class="detail-back">
       <span class="detail-back-arrow">←</span>

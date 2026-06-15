@@ -9,7 +9,7 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
 ---
 
 <BaseLayout title="Compare OSes">
-  <Nav />
+  <Nav currentPath={Astro.url.pathname} />
   <main class="compare-page">
     <a href="/os" class="compare-back">
       <span class="compare-back-arrow">←</span>
@@ -44,6 +44,10 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
 
     <div id="compare-empty" class="compare-empty" hidden>
       <p>Select at least two operating systems to compare them side by side.</p>
+      <a href="/os" class="compare-empty-cta">
+        Browse OSes
+        <span class="btn-arrow">→</span>
+      </a>
     </div>
 
     <div id="compare-table-wrapper" class="compare-table-wrapper" hidden>
@@ -144,7 +148,7 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
           const maxFeatures = Math.max(...oses.map(os => os.features.length));
           for (let fi = 0; fi < maxFeatures; fi++) {
             html.push('<tr>');
-            html.push(`<td class="cmp-label-cell cmp-feature-num">${fi + 1}</td>`);
+            html.push(`<td class="cmp-label-cell cmp-feature-num">▹</td>`);
             for (const os of oses) {
               html.push(`<td class="cmp-value-cell">${os.features[fi] ? os.features[fi] : ''}</td>`);
             }
@@ -265,6 +269,9 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
     display: flex;
     flex-direction: column;
     gap: var(--space-xs);
+    padding: var(--space-sm);
+    border: 1px solid color-mix(in oklch, var(--primary) 6%, transparent);
+    border-radius: var(--radius-sm);
   }
 
   .compare-category-label {
@@ -274,6 +281,8 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
     letter-spacing: 0.1em;
     color: var(--primary);
     margin-bottom: var(--space-xs);
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid color-mix(in oklch, var(--primary) 8%, transparent);
   }
 
   .compare-option {
@@ -378,10 +387,52 @@ const categories = [...new Set(operatingSystems.map(os => os.category))];
     padding: var(--space-4xl) var(--space-xl);
     color: var(--muted);
     font-size: var(--text-base);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+
+  .compare-empty-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-xl);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: var(--primary);
+    color: var(--bg);
+    border: 2px solid var(--primary);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+
+  .compare-empty-cta:hover {
+    background: transparent;
+    color: var(--primary);
   }
 
   .compare-table-wrapper {
     overflow-x: auto;
+    position: relative;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .compare-table-wrapper::after {
+      content: '';
+      position: sticky;
+      right: 0;
+      width: 40px;
+      min-height: 100%;
+      background: linear-gradient(to left, var(--bg), transparent);
+      pointer-events: none;
+      flex-shrink: 0;
+      margin-left: -40px;
+    }
   }
 
   .cmp-table {

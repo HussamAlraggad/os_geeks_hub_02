@@ -4,37 +4,38 @@ import { operatingSystems } from '../lib/osData';
 const featured = operatingSystems.find(os => os.featured);
 ---
 
-<section class="featured" id="featured-os">
-  <div class="featured-container">
-    <span class="featured-label">Featured OS</span>
-    <div class="featured-card">
-      <div class="featured-card-content">
-        <h2 class="featured-name">
-          <a href={`/os/${featured.id}`} class="featured-name-link">{featured.name}</a>
-        </h2>
-        <p class="featured-tagline">{featured.tagline}</p>
-        <p class="featured-desc">{featured.summary}</p>
-        <div class="featured-links">
-          <a href={`/os/${featured.id}`} class="featured-link">
-            Details
-            <span class="link-arrow">→</span>
-          </a>
-          <a href={featured.link} class="featured-link" target="_blank" rel="noopener noreferrer">
-            Website
-            <span class="link-arrow">↗</span>
-          </a>
-          <a href={featured.docs} class="featured-link" target="_blank" rel="noopener noreferrer">
-            Documentation
-            <span class="link-arrow">↗</span>
-          </a>
+{
+  featured && (
+    <section class="featured" id="featured-os">
+      <div class="featured-container">
+        <span class="featured-label reveal" style="transition-delay: 0s">Featured OS</span>
+        <div class="featured-card reveal" style="transition-delay: 0.1s">
+          <div class="featured-card-content">
+            <h2 class="featured-name">
+              <a href={`/os/${featured.id}`} class="featured-name-link">{featured.name}</a>
+            </h2>
+            <p class="featured-tagline">{featured.tagline}</p>
+            <p class="featured-desc">{featured.summary}</p>
+            <div class="featured-links">
+              <a href={`/os/${featured.id}`} class="featured-link">
+                Details
+                <span class="link-arrow">→</span>
+              </a>
+              <a href={featured.link} class="featured-link" target="_blank" rel="noopener noreferrer">
+                Website
+                <span class="link-arrow">↗</span>
+              </a>
+              <a href={featured.docs} class="featured-link" target="_blank" rel="noopener noreferrer">
+                Documentation
+                <span class="link-arrow">↗</span>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="featured-card-visual">
-        <span class="featured-os-icon">_&gt;</span>
-      </div>
-    </div>
-  </div>
-</section>
+    </section>
+  )
+}
 
 <style>
   .featured {
@@ -58,7 +59,7 @@ const featured = operatingSystems.find(os => os.featured);
 
   .featured-card {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
     gap: var(--space-xl);
     background: var(--surface);
     border: 1px solid color-mix(in oklch, var(--primary) 15%, transparent);
@@ -99,7 +100,7 @@ const featured = operatingSystems.find(os => os.featured);
   }
 
   .featured-desc {
-    color: var(--muted);
+    color: var(--ink);
     font-size: var(--text-sm);
     line-height: var(--leading-normal);
   }
@@ -134,28 +135,9 @@ const featured = operatingSystems.find(os => os.featured);
     transform: translate(2px, -2px);
   }
 
-  .featured-card-visual {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .featured-os-icon {
-    font-size: var(--text-5xl);
-    font-weight: 800;
-    color: var(--primary);
-    opacity: 0.4;
-    line-height: 1;
-    user-select: none;
-  }
-
   @media (max-width: 640px) {
     .featured-card {
       grid-template-columns: 1fr;
-    }
-
-    .featured-card-visual {
-      display: none;
     }
   }
 </style>
